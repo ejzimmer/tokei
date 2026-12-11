@@ -8,7 +8,7 @@ import com.ejzimmer.tokei.data.TimerStatus
 import com.ejzimmer.tokei.data.alarmSoundId
 import com.ejzimmer.tokei.data.isBreadWaitingForNextStep
 
-/** Rings a bread timer again, every minute, until its next step is started
+/** Rings a bread timer again, every 5 minutes, until its next step is started
  * or the bread is in the fridge. */
 class BreadReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

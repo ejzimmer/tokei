@@ -26,7 +26,7 @@ private const val PROOF_LONGER_MS = HOUR_MS
 
 /** How long after a step finishes the alarm goes off again if the next one
  * hasn't been started, and how often it repeats after that. */
-const val BREAD_REMINDER_INTERVAL_MS = MINUTE_MS
+const val BREAD_REMINDER_INTERVAL_MS = 5L * MINUTE_MS
 
 const val BREAD_FRIDGE_MESSAGE = "Put the bread in the fridge"
 const val BREAD_IN_FRIDGE_MESSAGE = "In the fridge"

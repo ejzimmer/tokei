@@ -320,7 +320,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Once the evening proof has rung: silences the alarm and stops the
-     * minute-by-minute reminders until the bread is out of the fridge. */
+     * 5-minute reminders until the bread is out of the fridge. */
     fun putBreadInFridge(timerId: String) {
         val context = getApplication<Application>()
         AlarmService.stop(context, timerId)
