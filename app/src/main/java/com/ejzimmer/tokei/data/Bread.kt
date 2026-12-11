@@ -14,7 +14,7 @@ private const val BREAD_PROOF_MS = 2L * 60L * 60L * 1000L
 
 /** How long after a step finishes the alarm goes off again if the next one
  * hasn't been started, and how often it repeats after that. */
-const val BREAD_REMINDER_INTERVAL_MS = 60L * 1000L
+const val BREAD_REMINDER_INTERVAL_MS = 5L * 60L * 1000L
 
 const val BREAD_FRIDGE_MESSAGE = "Put the bread in the fridge"
 

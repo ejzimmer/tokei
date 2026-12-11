@@ -315,7 +315,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Ends the bake once the proof has rung: silences the alarm, stops the
-     * minute-by-minute reminders, and sets up the first stretch & fold again. */
+     * 5-minute reminders, and sets up the first stretch & fold again. */
     fun putBreadInFridge(timerId: String) {
         val context = getApplication<Application>()
         AlarmService.stop(context, timerId)
