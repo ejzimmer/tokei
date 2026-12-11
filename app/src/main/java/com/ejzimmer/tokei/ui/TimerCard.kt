@@ -130,7 +130,12 @@ fun TimerCard(
         } else if (timer.isBreadInFridge) {
             BreadOutOfFridgePrompt(onTakeOutOfFridge = onTakeBreadOutOfFridge)
         } else if (timer.isBreadChoosingProofOrShape) {
-            BreadProofChoicePrompt(onProofLonger = onProofBreadLonger, onShape = onShapeBread)
+            BreadProofChoicePrompt(
+                isRinging = isRinging,
+                onStopAlarm = onStopAlarm,
+                onProofLonger = onProofBreadLonger,
+                onShape = onShapeBread,
+            )
         } else {
             if (timer.isStopwatch) {
                 // Counts up, so there's nothing to set: the same big read-only
