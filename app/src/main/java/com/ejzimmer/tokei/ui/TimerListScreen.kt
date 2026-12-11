@@ -117,6 +117,9 @@ fun TimerListScreen(
                         onRestSoundChange = { viewModel.setRestSound(timer.id, it) },
                         onPreviewRestSound = { viewModel.previewSound(timer.restSoundId) },
                         onPutBreadInFridge = { viewModel.putBreadInFridge(timer.id) },
+                        onTakeBreadOutOfFridge = { viewModel.takeBreadOutOfFridge(timer.id) },
+                        onProofBreadLonger = { viewModel.proofBreadLonger(timer.id) },
+                        onShapeBread = { viewModel.shapeBread(timer.id) },
                         autoFocus = timer.id == newTimerId,
                         onAutoFocused = { newTimerId = null },
                     )

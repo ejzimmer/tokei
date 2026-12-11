@@ -57,6 +57,8 @@ import com.ejzimmer.tokei.data.TimerStatus
 import com.ejzimmer.tokei.data.WorkSchedule
 import com.ejzimmer.tokei.data.breadStepLabel
 import com.ejzimmer.tokei.data.isBread
+import com.ejzimmer.tokei.data.isBreadChoosingProofOrShape
+import com.ejzimmer.tokei.data.isBreadInFridge
 import com.ejzimmer.tokei.data.isBreadWaitingForFridge
 import com.ejzimmer.tokei.data.stopwatchElapsedAt
 import kotlinx.coroutines.delay
@@ -82,6 +84,9 @@ fun TimerCard(
     onRestSoundChange: (String) -> Unit = {},
     onPreviewRestSound: () -> Unit = {},
     onPutBreadInFridge: () -> Unit = {},
+    onTakeBreadOutOfFridge: () -> Unit = {},
+    onProofBreadLonger: () -> Unit = {},
+    onShapeBread: () -> Unit = {},
     workInfo: WorkCardInfo? = null,
     autoFocus: Boolean = false,
     onAutoFocused: () -> Unit = {},
@@ -122,6 +127,10 @@ fun TimerCard(
 
         if (timer.isBreadWaitingForFridge) {
             BreadFridgePrompt(onPutInFridge = onPutBreadInFridge)
+        } else if (timer.isBreadInFridge) {
+            BreadOutOfFridgePrompt(onTakeOutOfFridge = onTakeBreadOutOfFridge)
+        } else if (timer.isBreadChoosingProofOrShape) {
+            BreadProofChoicePrompt(onProofLonger = onProofBreadLonger, onShape = onShapeBread)
         } else {
             if (timer.isStopwatch) {
                 // Counts up, so there's nothing to set: the same big read-only

@@ -24,6 +24,7 @@ import com.ejzimmer.tokei.data.WorkState
 import com.ejzimmer.tokei.data.claimedForStart
 import com.ejzimmer.tokei.data.cycleCompleted
 import com.ejzimmer.tokei.data.isBread
+import com.ejzimmer.tokei.data.isBreadDone
 import com.ejzimmer.tokei.data.isBreadWaitingForFridge
 import com.ejzimmer.tokei.data.isWorkTimer
 import com.ejzimmer.tokei.data.localDateOf
@@ -35,6 +36,9 @@ import com.ejzimmer.tokei.data.restoreSavedDurations
 import com.ejzimmer.tokei.data.runStarted
 import com.ejzimmer.tokei.data.runStopped
 import com.ejzimmer.tokei.data.saveDurationsIfUnset
+import com.ejzimmer.tokei.data.setUpBreadProof
+import com.ejzimmer.tokei.data.setUpBreadShaping
+import com.ejzimmer.tokei.data.setUpLongerBreadProof
 import com.ejzimmer.tokei.data.setRemainingMs
 import com.ejzimmer.tokei.data.stopwatchElapsedAt
 import com.ejzimmer.tokei.data.withHeadRemainingEdited
@@ -238,6 +242,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         val found = _timers.value.find { it.id == timerId } ?: return
         if (found.isStopwatch) return startStopwatch(found)
         if (found.isBreadWaitingForFridge) return
+        if (found.isBreadDone) mutate(timerId) { it.restartBread() }
         // Typing leaves overflow (e.g. 90 in the minutes box) for here, so
         // carry it before the duration is read.
         mutate(timerId) { it.normalize() }
@@ -314,13 +319,28 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Ends the bake once the proof has rung: silences the alarm, stops the
-     * 5-minute reminders, and sets up the first stretch & fold again. */
+    /** Once the evening proof has rung: silences the alarm and stops the
+     * 5-minute reminders until the bread is out of the fridge. */
     fun putBreadInFridge(timerId: String) {
         val context = getApplication<Application>()
         AlarmService.stop(context, timerId)
         BreadReminderScheduler.cancel(context, timerId)
         mutate(timerId) { it.putBreadInFridge() }
+    }
+
+    fun takeBreadOutOfFridge(timerId: String) {
+        mutate(timerId) { it.setUpBreadProof() }
+        start(timerId)
+    }
+
+    fun proofBreadLonger(timerId: String) {
+        mutate(timerId) { it.setUpLongerBreadProof() }
+        start(timerId)
+    }
+
+    fun shapeBread(timerId: String) {
+        mutate(timerId) { it.setUpBreadShaping() }
+        start(timerId)
     }
 
     /** Silences the alarm and leaves the timer idle. A pomodoro's handover to
@@ -333,6 +353,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
                 it.status = TimerStatus.IDLE
                 it.finishedAtEpochMs = null
             }
+            if (it.isBreadDone) it.restartBread()
         }
     }
 
