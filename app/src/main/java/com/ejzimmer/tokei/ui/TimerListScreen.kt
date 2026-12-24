@@ -120,6 +120,7 @@ fun TimerListScreen(
                         onTakeBreadOutOfFridge = { viewModel.takeBreadOutOfFridge(timer.id) },
                         onProofBreadLonger = { viewModel.proofBreadLonger(timer.id) },
                         onShapeBread = { viewModel.shapeBread(timer.id) },
+                        onHolidayModeChange = viewModel::setHolidayMode,
                         autoFocus = timer.id == newTimerId,
                         onAutoFocused = { newTimerId = null },
                     )

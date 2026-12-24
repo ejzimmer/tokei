@@ -19,6 +19,8 @@ import java.time.LocalDate
  * rather than AlarmService's looping ring: the work timer never stops to be
  * silenced -- it rolls straight into the next cycle -- so there'd be nothing
  * for a Stop button to do.
+ *
+ * None of them are posted while holiday mode is on.
  */
 object WorkNotifier {
     private const val CHANNEL_CYCLE = "tokei_work_cycle"
@@ -31,6 +33,7 @@ object WorkNotifier {
     private const val ID_EVENING = ID_CYCLE + 2
 
     fun notifyCycleComplete(context: Context, state: WorkState, cyclesCompleted: Int) {
+        if (state.isOnHoliday) return
         val today = LocalDate.now()
         val nextDay = state.headDay
         val body = when {
@@ -50,6 +53,7 @@ object WorkNotifier {
     }
 
     fun notifyMorningReminder(context: Context, state: WorkState) {
+        if (state.isOnHoliday) return
         val today = LocalDate.now()
         val owed = state.totalOwedMs()
         val body = if (state.cycles.isEmpty() || owed <= 0L) {
@@ -67,6 +71,7 @@ object WorkNotifier {
     /** [remainingMs] is the live countdown, not the ledger's stored value --
      * the timer is by definition still running when this fires. */
     fun notifyEveningReminder(context: Context, state: WorkState, remainingMs: Long) {
+        if (state.isOnHoliday) return
         val today = LocalDate.now()
         val day = state.headDay
         val body = if (day == null) {
@@ -79,6 +84,11 @@ object WorkNotifier {
             )
         }
         notify(context, CHANNEL_REMINDER, ID_EVENING, context.getString(R.string.work_evening_title), body)
+    }
+
+    fun cancelAll(context: Context) {
+        val manager = NotificationManagerCompat.from(context)
+        listOf(ID_CYCLE, ID_MORNING, ID_EVENING).forEach { manager.cancel(it) }
     }
 
     private fun notify(context: Context, channelId: String, id: Int, title: String, body: String) {

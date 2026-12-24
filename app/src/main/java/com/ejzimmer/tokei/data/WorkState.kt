@@ -52,6 +52,7 @@ data class WorkState(
     val todayBankedMs: Long = 0L,
     val runStartedAtEpochMs: Long? = null,
     val lastToggledAtEpochMs: Long? = null,
+    val isOnHoliday: Boolean = false,
 ) {
     val headDay: LocalDate?
         get() = cycles.firstOrNull()?.let { LocalDate.ofEpochDay(it.dayEpoch) }
@@ -93,6 +94,7 @@ data class WorkState(
         put("todayBankedMs", todayBankedMs)
         put("runStartedAtEpochMs", runStartedAtEpochMs ?: JSONObject.NULL)
         put("lastToggledAtEpochMs", lastToggledAtEpochMs ?: JSONObject.NULL)
+        put("isOnHoliday", isOnHoliday)
     }
 
     companion object {
@@ -107,6 +109,7 @@ data class WorkState(
                 todayBankedMs = json.optLong("todayBankedMs", 0L),
                 runStartedAtEpochMs = if (json.isNull("runStartedAtEpochMs")) null else json.optLong("runStartedAtEpochMs"),
                 lastToggledAtEpochMs = if (json.isNull("lastToggledAtEpochMs")) null else json.optLong("lastToggledAtEpochMs"),
+                isOnHoliday = json.optBoolean("isOnHoliday", false),
             )
         }
 

@@ -8,6 +8,7 @@ import com.ejzimmer.tokei.alarm.AlarmScheduler
 import com.ejzimmer.tokei.alarm.AlarmService
 import com.ejzimmer.tokei.alarm.BreadReminderScheduler
 import com.ejzimmer.tokei.alarm.CountdownNotifier
+import com.ejzimmer.tokei.alarm.WorkNotifier
 import com.ejzimmer.tokei.alarm.WorkReminderScheduler
 import com.ejzimmer.tokei.audio.AlarmPlayer
 import com.ejzimmer.tokei.audio.soundById
@@ -424,6 +425,11 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // -- Work timer ---------------------------------------------------------
+
+    fun setHolidayMode(isOnHoliday: Boolean) {
+        setWorkState(_workState.value.copy(isOnHoliday = isOnHoliday))
+        if (isOnHoliday) WorkNotifier.cancelAll(getApplication())
+    }
 
     private fun setWorkState(state: WorkState) {
         _workState.value = state
