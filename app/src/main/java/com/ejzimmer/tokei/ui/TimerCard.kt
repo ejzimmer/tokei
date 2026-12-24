@@ -23,6 +23,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -44,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -87,6 +91,7 @@ fun TimerCard(
     onTakeBreadOutOfFridge: () -> Unit = {},
     onProofBreadLonger: () -> Unit = {},
     onShapeBread: () -> Unit = {},
+    onHolidayModeChange: (Boolean) -> Unit = {},
     workInfo: WorkCardInfo? = null,
     autoFocus: Boolean = false,
     onAutoFocused: () -> Unit = {},
@@ -104,7 +109,15 @@ fun TimerCard(
         }
     }
     if (workInfo != null) {
-        WorkCard(timer = timer, info = workInfo, nowMs = nowMs, onDigit = onDigit, onBackspace = onBackspace, onStartPause = onStartPause)
+        WorkCard(
+            timer = timer,
+            info = workInfo,
+            nowMs = nowMs,
+            onDigit = onDigit,
+            onBackspace = onBackspace,
+            onStartPause = onStartPause,
+            onHolidayModeChange = onHolidayModeChange,
+        )
         return
     }
     val isRinging = timer.status == TimerStatus.RINGING
@@ -259,6 +272,7 @@ private fun WorkCard(
     onDigit: (PomodoroPhase, DurationField, Int) -> Unit,
     onBackspace: (PomodoroPhase, DurationField) -> Unit,
     onStartPause: () -> Unit,
+    onHolidayModeChange: (Boolean) -> Unit,
 ) {
     val isIdle = timer.status == TimerStatus.IDLE
     val ringRemainingMs = if (isIdle) timer.durationMs() else remainingMs(timer, nowMs)
@@ -295,13 +309,17 @@ private fun WorkCard(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                info.dayLabel.uppercase(),
-                color = Accent,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    info.dayLabel.uppercase(),
+                    color = Accent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                HolidaySwitch(isOnHoliday = info.isOnHoliday, onChange = onHolidayModeChange)
+            }
             if (isIdle) {
                 EditableDurationFields(
                     timer.hours, timer.minutes, timer.seconds,
@@ -331,6 +349,28 @@ private fun WorkCard(
             )
         }
     }
+}
+
+/** Silences the work timer's notifications while on. */
+@Composable
+private fun HolidaySwitch(isOnHoliday: Boolean, onChange: (Boolean) -> Unit) {
+    Switch(
+        checked = isOnHoliday,
+        onCheckedChange = onChange,
+        modifier = Modifier.semantics { contentDescription = "Holiday mode" },
+        thumbContent = {
+            Icon(HolidayIcon, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize))
+        },
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Face,
+            checkedTrackColor = Accent,
+            checkedIconColor = Accent,
+            uncheckedThumbColor = FaceDim,
+            uncheckedTrackColor = Track,
+            uncheckedBorderColor = FaceDim,
+            uncheckedIconColor = Track,
+        ),
+    )
 }
 
 /** Two concentric rings, both starting from 12 o'clock. Past a full inner

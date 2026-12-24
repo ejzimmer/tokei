@@ -25,6 +25,7 @@ data class WorkCardInfo(
     val flagLabel: String = "",
     /** The flag is showing when the ring filled, rather than when it will. */
     val flagIsFilled: Boolean = false,
+    val isOnHoliday: Boolean = false,
 )
 
 fun workCardInfo(state: WorkState, timer: TimerData, today: LocalDate, nowMs: Long): WorkCardInfo {
@@ -51,6 +52,7 @@ fun workCardInfo(state: WorkState, timer: TimerData, today: LocalDate, nowMs: Lo
         lastToggleLabel = state.lastToggledAtEpochMs?.let { formatClock(it, today) },
         flagLabel = formatClock(fullAt, today),
         flagIsFilled = filledAt != null,
+        isOnHoliday = state.isOnHoliday,
     )
 }
 
