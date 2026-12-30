@@ -279,85 +279,90 @@ private fun WorkCard(
     val ringFraction = 1f - ringRemainingMs.toFloat() / WorkSchedule.CYCLE_MS
     val todayFraction = info.workedTodayMs.toFloat() / WorkSchedule.CYCLE_MS
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Surface, RoundedCornerShape(20.dp))
             .border(1.dp, if (info.isRunning) Accent else Color.Transparent, RoundedCornerShape(20.dp))
             .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
-            WorkDial(ringFraction = ringFraction, todayFraction = todayFraction, modifier = Modifier.fillMaxSize())
-            Button(
-                onClick = onStartPause,
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape,
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Background),
-            ) {
-                Icon(
-                    if (info.isRunning) PauseIcon else StartIcon,
-                    contentDescription = startPauseLabel(timer.status, isWork = true),
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+                WorkDial(ringFraction = ringFraction, todayFraction = todayFraction, modifier = Modifier.fillMaxSize())
+                Button(
+                    onClick = onStartPause,
+                    modifier = Modifier.size(64.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Background),
+                ) {
+                    Icon(
+                        if (info.isRunning) PauseIcon else StartIcon,
+                        contentDescription = startPauseLabel(timer.status, isWork = true),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
                     info.dayLabel.uppercase(),
                     color = Accent,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
-                    modifier = Modifier.weight(1f),
                 )
-                HolidaySwitch(isOnHoliday = info.isOnHoliday, onChange = onHolidayModeChange)
-            }
-            if (isIdle) {
-                EditableDurationFields(
-                    timer.hours, timer.minutes, timer.seconds,
-                    onDigit = { field, digit -> onDigit(PomodoroPhase.WORK, field, digit) },
-                    onBackspace = { field -> onBackspace(PomodoroPhase.WORK, field) },
-                    onSubmit = onStartPause,
-                    boxWidth = 42.dp,
-                    fontSize = 26.sp,
-                )
-            } else {
-                val (h, m, s) = remainingParts(timer, nowMs)
-                Text("$h:${pad2(m)}:${pad2(s)}", color = Face, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-            }
-            info.lastToggleLabel?.let {
+                if (isIdle) {
+                    EditableDurationFields(
+                        timer.hours, timer.minutes, timer.seconds,
+                        onDigit = { field, digit -> onDigit(PomodoroPhase.WORK, field, digit) },
+                        onBackspace = { field -> onBackspace(PomodoroPhase.WORK, field) },
+                        onSubmit = onStartPause,
+                        boxWidth = 42.dp,
+                        fontSize = 26.sp,
+                    )
+                } else {
+                    val (h, m, s) = remainingParts(timer, nowMs)
+                    Text("$h:${pad2(m)}:${pad2(s)}", color = Face, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                }
+                info.lastToggleLabel?.let {
+                    WorkTime(
+                        icon = if (info.isRunning) StartIcon else PauseIcon,
+                        description = if (info.isRunning) "Started at" else "Stopped at",
+                        text = it,
+                        color = Face,
+                    )
+                }
                 WorkTime(
-                    icon = if (info.isRunning) StartIcon else PauseIcon,
-                    description = if (info.isRunning) "Started at" else "Stopped at",
-                    text = it,
-                    color = Face,
+                    icon = FlagIcon,
+                    description = if (info.flagIsFilled) "Ring filled at" else "Ring fills at",
+                    text = info.flagLabel,
+                    color = if (info.flagIsFilled) Done else Face,
                 )
             }
-            WorkTime(
-                icon = FlagIcon,
-                description = if (info.flagIsFilled) "Ring filled at" else "Ring fills at",
-                text = info.flagLabel,
-                color = if (info.flagIsFilled) Done else Face,
-            )
         }
+        HolidaySwitch(
+            isOnHoliday = info.isOnHoliday,
+            onChange = onHolidayModeChange,
+            modifier = Modifier.align(Alignment.End),
+        )
     }
 }
 
 /** Silences the work timer's notifications while on. */
 @Composable
-private fun HolidaySwitch(isOnHoliday: Boolean, onChange: (Boolean) -> Unit) {
+private fun HolidaySwitch(isOnHoliday: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Switch(
         checked = isOnHoliday,
         onCheckedChange = onChange,
-        modifier = Modifier.semantics { contentDescription = "Holiday mode" },
+        modifier = modifier.semantics { contentDescription = "Holiday mode" },
         thumbContent = {
             Icon(HolidayIcon, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize))
         },
